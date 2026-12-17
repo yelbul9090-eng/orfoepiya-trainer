@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Орфоэпия ЕГЭ — тренажёр</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#202b43;--text:#f7f8fc;--muted:#aab5ca;--accent:#8b7cff;--good:#35c98a;--bad:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20294a 0,#0b1020 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-size:13px;color:#b9b1ff;font-weight:800;letter-spacing:1.6px}.streak{background:#292444;border:1px solid #554b88;padding:9px 12px;border-radius:14px;font-weight:700}
+h1{font-size:29px;line-height:1.1;margin:8px 0}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.stat,.card{background:rgba(21,29,49,.94);border:1px solid #2b3855;border-radius:18px;padding:14px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:18px 0;overflow:auto}.tab,.secondary,.choice,.primary{border:0;border-radius:13px;padding:12px 14px;font-weight:700;font-size:14px;color:var(--text);background:var(--panel2);cursor:pointer}.tab.active,.primary{background:linear-gradient(135deg,#8275ff,#5a51d9)}.tab{white-space:nowrap}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}select{background:var(--panel2);color:white;border:1px solid #3b4968;padding:11px;border-radius:12px;font-size:14px;max-width:100%}
+.card{padding:20px;margin-top:12px}.eyebrow{font-size:12px;color:#b9b1ff;font-weight:800;letter-spacing:1px;text-transform:uppercase}.question{font-size:clamp(28px,7vw,42px);font-weight:850;text-align:center;margin:26px 0 8px;overflow-wrap:anywhere}.hint{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choice{padding:15px 8px;border:1px solid #3a4765;background:#202b43}.choice:disabled{opacity:1}.choice.good{background:#164b3c;border-color:var(--good)}.choice.bad{background:#542b3a;border-color:var(--bad)}.feedback{margin-top:16px;padding:14px;border-radius:13px;background:#202b43;line-height:1.5;display:none}.feedback.show{display:block}.feedback.good{border:1px solid var(--good)}.feedback.bad{border:1px solid var(--bad)}.actions{display:flex;gap:9px;margin-top:16px}.actions button{flex:1}.primary{padding:14px}.secondary{border:1px solid #3b4968}.progress{height:7px;background:#303b54;border-radius:10px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#8b7cff;width:0}.small{color:var(--muted);font-size:12px}.wordlist{display:grid;gap:8px}.wordrow{display:flex;justify-content:space-between;gap:10px;background:#202b43;padding:12px;border-radius:12px}.wordrow strong{font-size:16px}.wordrow span{color:var(--muted);font-size:12px;text-align:right}.hidden{display:none!important}.footer{color:#78859e;text-align:center;font-size:11px;margin-top:28px}
+@media(min-width:560px){.choices{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">ЕГЭ · РУССКИЙ ЯЗЫК</div><div class="streak">🔥 <span id="streak">0</span> серия</div></div>
+<h1>Орфоэпия</h1><p class="sub">Тренажёр ударений по твоему списку из PDF. 192 позиции · задания в случайном порядке.</p>
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span>отвечено</span></div>
+ <div class="stat"><b id="accuracy">0%</b><span>точность</span></div>
+ <div class="stat"><b id="xp">0</b><span>XP</span></div>
+</div>
+<div class="tabs">
+ <button class="tab active" data-tab="train">Тренировка</button>
+ <button class="tab" data-tab="list">Список слов</button>
+ <button class="tab" data-tab="stats">Статистика</button>
+</div>
+<section id="train">
+ <div class="controls">
+  <select id="category"><option value="Все">Все категории</option></select>
+  <select id="mode"><option value="quiz">Выбери ударный слог</option><option value="learn">Карточки для повторения</option></select>
+ </div>
+ <div class="card">
+  <div class="eyebrow" id="catlabel">СЛОВО 1</div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="question" id="question">аэропорты</div>
+  <div class="hint" id="hint">На какой слог падает ударение?</div>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions">
+   <button class="secondary" id="skip">Пропустить</button>
+   <button class="primary hidden" id="next">Следующее слово →</button>
+  </div>
+ </div>
+ <p class="small" style="margin-top:12px">За правильный ответ начисляется 10 XP. Прогресс сохраняется на этом устройстве.</p>
+</section>
+<section id="list" class="hidden">
+ <div class="controls"><select id="listcat"><option value="Все">Все категории</option></select></div>
+ <div class="wordlist" id="wordlist"></div>
+</section>
+<section id="statsview" class="hidden">
+ <div class="card"><div class="eyebrow">ТВОЙ РЕЗУЛЬТАТ</div><h2 id="summary">Пока нет ответов</h2><p class="sub" id="detail">Начни тренировку, и здесь появится статистика.</p><button class="secondary" id="reset">Сбросить статистику</button></div>
+</section>
+<div class="footer">Материал: загруженный файл «Орфоэпический список — 2026» · 192 позиции</div>
+</main>
+<script>
+const DATA = [{"category": "Существительные", "marked": "аэропОрты"}, {"category": "Существительные", "marked": "бАнты"}, {"category": "Существительные", "marked": "бОроду"}, {"category": "Существительные", "marked": "бухгАлтеров"}, {"category": "Существительные", "marked": "вероисповЕдание"}, {"category": "Существительные", "marked": "водопровОд"}, {"category": "Существительные", "marked": "газопровОд"}, {"category": "Существительные", "marked": "граждАнство"}, {"category": "Существительные", "marked": "дефИс"}, {"category": "Существительные", "marked": "дешевИзна"}, {"category": "Существительные", "marked": "диспансЕр"}, {"category": "Существительные", "marked": "договорЁнность"}, {"category": "Существительные", "marked": "докумЕнт"}, {"category": "Существительные", "marked": "досУг"}, {"category": "Существительные", "marked": "еретИк"}, {"category": "Существительные", "marked": "жалюзИ"}, {"category": "Существительные", "marked": "знАчимость"}, {"category": "Существительные", "marked": "Иксы"}, {"category": "Существительные", "marked": "каталОг"}, {"category": "Существительные", "marked": "квартАл"}, {"category": "Существительные", "marked": "киломЕтр"}, {"category": "Существительные", "marked": "кОнусов"}, {"category": "Существительные", "marked": "корЫсть"}, {"category": "Существительные", "marked": "крАны"}, {"category": "Существительные", "marked": "кремЕнь"}, {"category": "Существительные", "marked": "лЕкторов"}, {"category": "Существительные", "marked": "лОктя"}, {"category": "Существительные", "marked": "лыжнЯ"}, {"category": "Существительные", "marked": "мЕстностей"}, {"category": "Существительные", "marked": "намЕрение"}, {"category": "Существительные", "marked": "нЕдруг"}, {"category": "Существительные", "marked": "недУг"}, {"category": "Существительные", "marked": "некролОг"}, {"category": "Существительные", "marked": "нЕнависть"}, {"category": "Существительные", "marked": "нефтепровОд"}, {"category": "Существительные", "marked": "новостЕй"}, {"category": "Существительные", "marked": "нОгтя"}, {"category": "Существительные", "marked": "Отзыв"}, {"category": "Существительные", "marked": "отзЫв"}, {"category": "Существительные", "marked": "Отрочество"}, {"category": "Существительные", "marked": "партЕр"}, {"category": "Существительные", "marked": "портфЕль"}, {"category": "Существительные", "marked": "придАное"}, {"category": "Существительные", "marked": "призЫв"}, {"category": "Существительные", "marked": "свЁкла"}, {"category": "Существительные", "marked": "сирОты"}, {"category": "Существительные", "marked": "созЫв"}, {"category": "Существительные", "marked": "сосредотОчение"}, {"category": "Существительные", "marked": "срЕдства"}, {"category": "Существительные", "marked": "стАтуя"}, {"category": "Существительные", "marked": "столЯр"}, {"category": "Существительные", "marked": "тамОжня"}, {"category": "Существительные", "marked": "тОрты"}, {"category": "Существительные", "marked": "тУфля"}, {"category": "Существительные", "marked": "цемЕнт"}, {"category": "Существительные", "marked": "цЕнтнер"}, {"category": "Существительные", "marked": "цепОчка"}, {"category": "Существительные", "marked": "шАрфы"}, {"category": "Существительные", "marked": "шофЁр"}, {"category": "Существительные", "marked": "экспЕрт"}, {"category": "Прилагательные", "marked": "вернА"}, {"category": "Прилагательные", "marked": "знАчимый"}, {"category": "Прилагательные", "marked": "красИвее"}, {"category": "Прилагательные", "marked": "кУхонный"}, {"category": "Прилагательные", "marked": "ловкА"}, {"category": "Прилагательные", "marked": "мозаИчный"}, {"category": "Прилагательные", "marked": "оптОвый"}, {"category": "Прилагательные", "marked": "прозорлИвый"}, {"category": "Прилагательные", "marked": "слИвовый"}, {"category": "Глаголы", "marked": "бралА"}, {"category": "Глаголы", "marked": "бралАсь"}, {"category": "Глаголы", "marked": "взялА"}, {"category": "Глаголы", "marked": "взялАсь"}, {"category": "Глаголы", "marked": "влилАсь"}, {"category": "Глаголы", "marked": "ворвалАсь"}, {"category": "Глаголы", "marked": "воспринЯть"}, {"category": "Глаголы", "marked": "воссоздалА"}, {"category": "Глаголы", "marked": "вручИт"}, {"category": "Глаголы", "marked": "гналА"}, {"category": "Глаголы", "marked": "гналАсь"}, {"category": "Глаголы", "marked": "добралА"}, {"category": "Глаголы", "marked": "добралАсь"}, {"category": "Глаголы", "marked": "дождалАсь"}, {"category": "Глаголы", "marked": "дозвонИтся"}, {"category": "Глаголы", "marked": "дозИровать"}, {"category": "Глаголы", "marked": "ждалА"}, {"category": "Глаголы", "marked": "закУпорить"}, {"category": "Глаголы", "marked": "занЯть"}, {"category": "Глаголы", "marked": "заперлА"}, {"category": "Глаголы", "marked": "запломбировАть"}, {"category": "Глаголы", "marked": "защемИт"}, {"category": "Глаголы", "marked": "звалА"}, {"category": "Глаголы", "marked": "звонИт"}, {"category": "Глаголы", "marked": "кАшлянуть"}, {"category": "Глаголы", "marked": "клАла"}, {"category": "Глаголы", "marked": "клЕить"}, {"category": "Глаголы", "marked": "крАлась"}, {"category": "Глаголы", "marked": "кровоточИть"}, {"category": "Глаголы", "marked": "лгалА"}, {"category": "Глаголы", "marked": "лилА"}, {"category": "Глаголы", "marked": "лилАсь"}, {"category": "Глаголы", "marked": "наделИт"}, {"category": "Глаголы", "marked": "надорвалАсь"}, {"category": "Глаголы", "marked": "назвалАсь"}, {"category": "Глаголы", "marked": "накренИтся"}, {"category": "Глаголы", "marked": "налилА"}, {"category": "Глаголы", "marked": "нарвалА"}, {"category": "Глаголы", "marked": "начАть"}, {"category": "Глаголы", "marked": "обзвонИт"}, {"category": "Глаголы", "marked": "облегчИть"}, {"category": "Глаголы", "marked": "облилАсь"}, {"category": "Глаголы", "marked": "обнялАсь"}, {"category": "Глаголы", "marked": "обогналА"}, {"category": "Глаголы", "marked": "ободралА"}, {"category": "Глаголы", "marked": "ободрИть"}, {"category": "Глаголы", "marked": "ободрИться"}, {"category": "Глаголы", "marked": "обострИть"}, {"category": "Глаголы", "marked": "одолжИть"}, {"category": "Глаголы", "marked": "озлОбить"}, {"category": "Глаголы", "marked": "оклЕить"}, {"category": "Глаголы", "marked": "окружИт"}, {"category": "Глаголы", "marked": "опОшлить"}, {"category": "Глаголы", "marked": "освЕдомиться"}, {"category": "Глаголы", "marked": "отбылА"}, {"category": "Глаголы", "marked": "отдалА"}, {"category": "Глаголы", "marked": "откУпорить"}, {"category": "Глаголы", "marked": "отозвалА"}, {"category": "Глаголы", "marked": "отозвалАсь"}, {"category": "Глаголы", "marked": "перезвонИт"}, {"category": "Глаголы", "marked": "перелилА"}, {"category": "Глаголы", "marked": "плодоносИть"}, {"category": "Глаголы", "marked": "пломбировАть"}, {"category": "Глаголы", "marked": "повторИт"}, {"category": "Глаголы", "marked": "позвалА"}, {"category": "Глаголы", "marked": "позвонИт"}, {"category": "Глаголы", "marked": "полилА"}, {"category": "Глаголы", "marked": "положИть"}, {"category": "Глаголы", "marked": "понЯть"}, {"category": "Глаголы", "marked": "послАла"}, {"category": "Глаголы", "marked": "прибЫть"}, {"category": "Глаголы", "marked": "принЯть"}, {"category": "Глаголы", "marked": "рвалА"}, {"category": "Глаголы", "marked": "сверлИт"}, {"category": "Глаголы", "marked": "снялА"}, {"category": "Глаголы", "marked": "создалА"}, {"category": "Глаголы", "marked": "сорвалА"}, {"category": "Глаголы", "marked": "убралА"}, {"category": "Глаголы", "marked": "углубИть"}, {"category": "Глаголы", "marked": "укрепИт"}, {"category": "Глаголы", "marked": "чЕрпать"}, {"category": "Глаголы", "marked": "щемИт"}, {"category": "Глаголы", "marked": "щёлкать"}, {"category": "Причастия", "marked": "довезЁнный"}, {"category": "Причастия", "marked": "зАгнутый"}, {"category": "Причастия", "marked": "зАнятый"}, {"category": "Причастия", "marked": "зАпертый"}, {"category": "Причастия", "marked": "заселЁнный"}, {"category": "Причастия", "marked": "кровоточАщий"}, {"category": "Причастия", "marked": "нажИвший"}, {"category": "Причастия", "marked": "налИвший"}, {"category": "Причастия", "marked": "нанЯвшийся"}, {"category": "Причастия", "marked": "начАвший"}, {"category": "Причастия", "marked": "нАчатый"}, {"category": "Причастия", "marked": "низведЁнный"}, {"category": "Причастия", "marked": "облегчЁнный"}, {"category": "Причастия", "marked": "ободрЁнный"}, {"category": "Причастия", "marked": "обострЁнный"}, {"category": "Причастия", "marked": "отключЁнный"}, {"category": "Причастия", "marked": "повторЁнный"}, {"category": "Причастия", "marked": "поделЁнный"}, {"category": "Причастия", "marked": "понЯвший"}, {"category": "Причастия", "marked": "прИнятый"}, {"category": "Причастия", "marked": "приручЁнный"}, {"category": "Причастия", "marked": "прожИвший"}, {"category": "Причастия", "marked": "снятА"}, {"category": "Причастия", "marked": "сОгнутый"}, {"category": "Причастия", "marked": "углублЁнный"}, {"category": "Деепричастия", "marked": "закУпорив"}, {"category": "Деепричастия", "marked": "начАв"}, {"category": "Деепричастия", "marked": "начАвшись"}, {"category": "Деепричастия", "marked": "отдАв"}, {"category": "Деепричастия", "marked": "понЯв"}, {"category": "Деепричастия", "marked": "прибЫв"}, {"category": "Деепричастия", "marked": "создАв"}, {"category": "Наречия", "marked": "вОвремя"}, {"category": "Наречия", "marked": "дОверху"}, {"category": "Наречия", "marked": "дОнизу"}, {"category": "Наречия", "marked": "дОсуха"}, {"category": "Наречия", "marked": "зАсветло"}, {"category": "Наречия", "marked": "красИвее"}, {"category": "Наречия", "marked": "надОлго"}, {"category": "Наречия", "marked": "ненадОлго"}];
+const vowels = "аеёиоуыэюя";
+const markedWord = s => s.replace(/[А-ЯЁ]/g, c => c.toLowerCase());
+function info(item){
+ const s=item.marked, idx=[...s].findIndex(c=>/[А-ЯЁ]/.test(c));
+ const lower=markedWord(s), syllable=[...lower.slice(0,idx)].filter(c=>vowels.includes(c)).length+1;
+ const count=[...lower].filter(c=>vowels.includes(c)).length;
+ return {...item,plain:lower,syllable,count,display:s};
+}
+const words=DATA.map(info);
+const cats=[...new Set(words.map(x=>x.category))];
+const $=id=>document.getElementById(id);
+cats.forEach(c=>{["category","listcat"].forEach(id=>$(id).add(new Option(c,c)))});
+let current=null, answered=false, queue=[], pos=0, stats=JSON.parse(localStorage.getItem("orthoStats")||'{"total":0,"correct":0,"xp":0,"by":{}}');
+function save(){localStorage.setItem("orthoStats",JSON.stringify(stats));renderStats()}
+function touchDay(){
+ const today=new Date().toLocaleDateString("en-CA");
+ if(stats.lastDay!==today){
+  const yesterday=new Date(Date.now()-86400000).toLocaleDateString("en-CA");
+  stats.streak=(stats.lastDay===yesterday?(stats.streak||0)+1:1);
+  stats.lastDay=today;
+ }
+ $("streak").textContent=stats.streak||0;
+}
+function renderStats(){
+ $("total").textContent=stats.total;$("accuracy").textContent=(stats.total?Math.round(stats.correct/stats.total*100):0)+"%";$("xp").textContent=stats.xp;
+ $("summary").textContent=stats.total?`${Math.round(stats.correct/stats.total*100)}% правильных ответов`:"Пока нет ответов";
+ $("detail").textContent=`Правильно: ${stats.correct} · Ошибок: ${stats.total-stats.correct} · Набрано XP: ${stats.xp}.`;
+}
+function makeQueue(){
+ const cat=$("category").value;
+ queue=words.filter(w=>cat==="Все"||w.category===cat).sort(()=>Math.random()-.5);pos=0;load();
+}
+function load(){
+ if(!queue.length){$("question").textContent="Нет слов";return}
+ current=queue[pos%queue.length];answered=false;
+ $("catlabel").textContent=current.category.toUpperCase()+" · "+(pos+1)+" / "+queue.length;
+ $("bar").style.width=((pos%queue.length+1)/queue.length*100)+"%";
+ $("question").textContent=current.plain;
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("next").classList.add("hidden");$("choices").innerHTML="";
+ const learn=$("mode").value==="learn";
+ $("hint").textContent=learn?"Вспомни ударение и открой ответ.":"На какой слог падает ударение?";
+ if(learn){
+  const b=document.createElement("button");b.className="primary";b.textContent="Показать ударение";b.onclick=()=>{showLearn();};$("choices").append(b);
+ }else{
+  let opts=new Set([current.syllable]);
+  while(opts.size<Math.min(4,current.count))opts.add(1+Math.floor(Math.random()*current.count));
+  [...opts].sort(()=>Math.random()-.5).forEach(n=>{
+   const b=document.createElement("button");b.className="choice";b.textContent=n+"-й слог";b.onclick=()=>answer(n,b);$("choices").append(b);
+  });
+ }
+}
+function reveal(){
+ const f=$("feedback");f.className="feedback show good";f.innerHTML=`Правильно: <strong>${current.display}</strong> — ударение на ${current.syllable}-м слоге.`;
+}
+function showLearn(){if(answered)return;answered=true;touchDay();reveal();$("choices").innerHTML="";$("next").classList.remove("hidden")}
+function answer(n,btn){
+ if(answered)return;answered=true;
+ const ok=n===current.syllable;stats.total++;if(ok){stats.correct++;stats.xp+=10}
+ stats.by[current.category]=stats.by[current.category]||{total:0,correct:0};stats.by[current.category].total++;if(ok)stats.by[current.category].correct++;
+ [...$("choices").children].forEach(b=>{b.disabled=true;if(parseInt(b.textContent)===current.syllable)b.classList.add("good")});
+ if(!ok){btn.classList.add("bad");$("feedback").className="feedback show bad";$("feedback").innerHTML=`Не совсем. Правильно: <strong>${current.display}</strong> — ударение на ${current.syllable}-м слоге.`}
+ else{$("feedback").className="feedback show good";$("feedback").innerHTML=`Верно! <strong>${current.display}</strong> · +10 XP`}
+ $("next").classList.remove("hidden");save();
+}
+function next(){pos++;load()}
+$("next").onclick=next;$("skip").onclick=()=>{if(!answered){next()}else next()};
+$("category").onchange=makeQueue;$("mode").onchange=load;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+ ["train","list","statsview"].forEach(id=>$(id).classList.toggle("hidden",id!==({train:"train",list:"list",stats:"statsview"}[b.dataset.tab])));
+ if(b.dataset.tab==="list")renderList();if(b.dataset.tab==="stats")renderStats();
+});
+function renderList(){
+ const c=$("listcat").value;const arr=words.filter(w=>c==="Все"||w.category===c);
+ $("wordlist").innerHTML=arr.map(w=>`<div class="wordrow"><strong>${w.display}</strong><span>${w.category}</span></div>`).join("");
+}
+$("listcat").onchange=renderList;
+$("reset").onclick=()=>{if(confirm("Точно сбросить всю статистику?")){stats={total:0,correct:0,xp:0,by:{},streak:0,lastDay:""};save()}};
+renderStats();makeQueue();
+</script></body></html>
